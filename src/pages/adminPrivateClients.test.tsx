@@ -277,6 +277,38 @@ describe('список частных клиентов', () => {
     expect(calls.candidates).toBe(0);
   });
 
+  it.each([
+    ['владелец', () => ownerList()],
+    ['приводящий', () => referrerList()],
+  ])('%s видит под именем ссылку на Telegram, а не приводящего', async (_who, list) => {
+    state.list = list();
+    await renderPage();
+
+    const links = screen.getAllByRole('link', { name: '@ivan' });
+    expect(links).toHaveLength(2); // карточка и таблица
+    for (const contact of links) {
+      expect(contact.getAttribute('href')).toBe('https://t.me/ivan');
+      expect(contact.parentElement?.closest('a')).toBeNull();
+    }
+    expect(screen.queryByText(/Пётр/)).toBeNull();
+  });
+
+  it('контакты всех людей клиента, без контакта — прочерк, не Telegram — текст', async () => {
+    state.list = {
+      ...referrerList(),
+      items: [
+        link({ people: [person(), person({ id: 12, name: 'Олег', contact: '+79990000000' })] }),
+        link({ id: 2, people: [person({ id: 13, name: 'Анна', contact: null })] }),
+      ],
+    };
+    await renderPage();
+
+    const [first, second] = screen.getAllByTestId('contacts').slice(0, 2);
+    expect(first.textContent).toBe('@ivan, +79990000000');
+    expect(within(first).getAllByRole('link')).toHaveLength(1);
+    expect(second.textContent).toBe('—');
+  });
+
   it('без данных панели строка остаётся', async () => {
     state.list = ownerList({ people: [ownerPerson({ activity: null })] });
     await renderPage();

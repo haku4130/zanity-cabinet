@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { PrivateClientPerson } from '@/api/adminPrivateClients';
 import { formatShortDate } from '@/utils/format';
 import { PersonActivityLine } from './StatusBadges';
+import { TelegramContact } from './TelegramContact';
 import { TrafficChart } from './TrafficChart';
 
 interface PersonBlockProps {
@@ -21,7 +22,9 @@ export function PersonBlock({ person, canEdit, onRebind, rebinding }: PersonBloc
     <section className="min-w-0 space-y-2 rounded-xl bg-dark-800/30 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h3 className="min-w-0 break-words text-sm font-semibold text-dark-100">{person.name}</h3>
-        <span className="min-w-0 break-words text-sm text-dark-300">{person.contact ?? '—'}</span>
+        <span className="min-w-0 break-words text-sm text-dark-300">
+          {person.contact ? <TelegramContact contact={person.contact} /> : '—'}
+        </span>
       </div>
       {canEdit && person.panel_username && (
         <div className="flex flex-wrap justify-between gap-x-3 text-sm">

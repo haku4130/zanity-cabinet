@@ -43,3 +43,11 @@ export function kopeksToRubInput(kopeks: number): string {
   if (rest === 0) return String(rub);
   return `${rub},${String(rest).padStart(2, '0').replace(/0$/, '')}`;
 }
+
+/** Контакт — свободный текст: ссылку даём только для `@username` и `t.me/username`. */
+export function telegramContactUrl(contact: string): string | null {
+  const match = /^(?:@|(?:https?:\/\/)?(?:t|telegram)\.me\/)([A-Za-z][A-Za-z0-9_]{3,31})\/?$/i.exec(
+    contact.trim(),
+  );
+  return match ? `https://t.me/${match[1]}` : null;
+}

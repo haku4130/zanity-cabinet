@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -13,6 +13,7 @@ import {
   PaymentBadge,
   PersonActivityLine,
 } from '@/components/admin/privateClients/StatusBadges';
+import { TelegramContact } from '@/components/admin/privateClients/TelegramContact';
 import { formatRub } from '@/components/admin/privateClients/format';
 import { privateClientErrorMessage } from '@/components/admin/privateClients/errors';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
@@ -72,8 +73,20 @@ export default function AdminPrivateClients() {
       n: link.period_months,
     });
   const peopleText = (link: PrivateClientLink) => link.people.map((p) => p.name).join(', ');
-  const ownerLine = (link: PrivateClientLink) =>
-    link.referrer?.name ?? t('admin.privateClients.referrerNone');
+  const contactsLine = (link: PrivateClientLink) => {
+    const contacts = link.people.flatMap((p) => (p.contact ? [{ id: p.id, text: p.contact }] : []));
+    return (
+      <div data-testid="contacts" className="text-xs text-dark-400 [overflow-wrap:anywhere]">
+        {contacts.length === 0 && '—'}
+        {contacts.map(({ id, text }, index) => (
+          <Fragment key={id}>
+            {index > 0 && ', '}
+            <TelegramContact contact={text} />
+          </Fragment>
+        ))}
+      </div>
+    );
+  };
   const recreatedName = (entry: { link_id: number; person_id: number }) =>
     data?.items.find((l) => l.id === entry.link_id)?.people.find((p) => p.id === entry.person_id)
       ?.name;
@@ -245,33 +258,30 @@ export default function AdminPrivateClients() {
             <>
               <ul className="space-y-2 md:hidden">
                 {data.items.map((link) => (
-                  <li key={link.id}>
-                    <Link
-                      to={`${DETAIL}/${link.id}`}
-                      className="block space-y-2 rounded-xl bg-dark-800/30 p-3"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-medium text-dark-100">
-                            {peopleText(link)}
-                          </div>
-                          {canEdit && (
-                            <div className="truncate text-xs text-dark-400">{ownerLine(link)}</div>
-                          )}
-                        </div>
-                        <div className="shrink-0 space-y-1 text-right">
-                          <PaymentBadge link={link} />
-                          {!link.is_free && (
-                            <div className="text-xs text-dark-300">{priceText(link)}</div>
-                          )}
-                        </div>
+                  <li key={link.id} className="relative space-y-2 rounded-xl bg-dark-800/30 p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        {/* ссылка растянута на всю карточку, контакт лежит поверх неё */}
+                        <Link
+                          to={`${DETAIL}/${link.id}`}
+                          className="block truncate text-sm font-medium text-dark-100 after:absolute after:inset-0"
+                        >
+                          {peopleText(link)}
+                        </Link>
+                        <div className="relative z-10 w-fit max-w-full">{contactsLine(link)}</div>
                       </div>
-                      <div className="break-words text-xs text-dark-400">
-                        {link.location} · {link.server}
-                        {link.archived && ` · ${t('admin.privateClients.archivedBadge')}`}
+                      <div className="shrink-0 space-y-1 text-right">
+                        <PaymentBadge link={link} />
+                        {!link.is_free && (
+                          <div className="text-xs text-dark-300">{priceText(link)}</div>
+                        )}
                       </div>
-                      {activityList(link)}
-                    </Link>
+                    </div>
+                    <div className="break-words text-xs text-dark-400">
+                      {link.location} · {link.server}
+                      {link.archived && ` · ${t('admin.privateClients.archivedBadge')}`}
+                    </div>
+                    {activityList(link)}
                   </li>
                 ))}
               </ul>
@@ -304,9 +314,7 @@ export default function AdminPrivateClients() {
                           <Link to={`${DETAIL}/${link.id}`} className="text-dark-100">
                             {peopleText(link)}
                           </Link>
-                          {canEdit && (
-                            <div className="text-xs text-dark-400">{ownerLine(link)}</div>
-                          )}
+                          {contactsLine(link)}
                         </td>
                         <td className="py-2 pr-3 text-dark-300 [overflow-wrap:anywhere]">
                           {link.location} · {link.server}

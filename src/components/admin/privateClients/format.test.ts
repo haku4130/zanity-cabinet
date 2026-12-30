@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatBytes, formatRub, kopeksToRubInput, moscowToday, rubToKopeks } from './format';
+import {
+  formatBytes,
+  formatRub,
+  kopeksToRubInput,
+  moscowToday,
+  rubToKopeks,
+  telegramContactUrl,
+} from './format';
 
 const norm = (s: string) => s.replace(/\s/g, ' ');
 const U = { gb: 'ГБ', mb: 'МБ' };
@@ -52,4 +59,22 @@ describe('privateClients format', () => {
     expect(kopeksToRubInput(300_050)).toBe('3000,5');
     expect(rubToKopeks(kopeksToRubInput(123_456))).toBe(123_456);
   });
+});
+
+describe('telegramContactUrl', () => {
+  it.each([
+    ['@test_user', 'https://t.me/test_user'],
+    [' @Test0User1 ', 'https://t.me/Test0User1'],
+    ['t.me/another_user', 'https://t.me/another_user'],
+    ['https://t.me/another_user/', 'https://t.me/another_user'],
+  ])('%s — ссылка на Telegram', (contact, url) => {
+    expect(telegramContactUrl(contact)).toBe(url);
+  });
+
+  it.each(['+79990000000', 'ivan@example.com', 'Иван', '@', '@a b', 'javascript:alert(1)', ''])(
+    '«%s» — не ссылка',
+    (contact) => {
+      expect(telegramContactUrl(contact)).toBeNull();
+    },
+  );
 });
