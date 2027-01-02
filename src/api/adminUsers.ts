@@ -824,7 +824,9 @@ export const adminUsersApi = {
       hwid: string;
       platform: string;
       device_model: string;
+      client_app?: string | null;
       created_at: string | null;
+      updated_at?: string | null;
       local_name?: string | null;
     }[];
     total: number;

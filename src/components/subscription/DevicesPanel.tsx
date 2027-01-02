@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { getGlassColors } from '@/utils/glassTheme';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { CheckIcon, CloseIcon, PencilIcon, PhoneIcon, TrashIcon } from '@/components/icons';
+import { ClientAppBadge } from '@/components/devices/ClientAppBadge';
 
 /**
  * «Мои устройства»: список, переименование, удаление одного и всех.
@@ -173,8 +174,11 @@ export function DevicesPanel({ subscriptionId }: { subscriptionId: number | unde
                         }}
                       />
                     ) : (
-                      <div className="truncate text-sm font-semibold text-dark-50">
-                        {displayName}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <div className="min-w-0 truncate text-sm font-semibold text-dark-50">
+                          {displayName}
+                        </div>
+                        <ClientAppBadge app={device.client_app} />
                       </div>
                     )}
                     <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-dark-400">
